@@ -597,7 +597,7 @@ button.setrow:hover{background:var(--surface-2)}
 @media print{.rxdoc .hd .mark{width:44px;height:44px}}
 
 /* الفوتر في آخر الصفحة + مساحة للشريط السفلي */
-main#view{min-height:calc(100dvh - var(--navh) - 150px);padding-bottom:calc(var(--navh) + 46px)}
+main#view{min-height:calc(100dvh - var(--navh) - 196px);padding-bottom:calc(var(--navh) + 46px)}
 body{padding-bottom:calc(var(--navh) + 40px)}
 footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px)}
 #view .acts{padding-bottom:calc(var(--navh) + 30px)}
@@ -658,6 +658,27 @@ footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px)}
 .rxside .v{display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line)}
 .rxside .v:last-child{border:0}
 @media print{.rxdoc{grid-template-columns:1fr 34mm;gap:6mm}.rxside{border:1px solid #000;border-radius:6px;padding:6px}}
+@media print{
+  .rxdoc,.rxdoc *{color:#000!important}
+  .rxdoc ol small{color:#000!important;opacity:1!important}
+  .rxdoc .hd h3{color:#000!important}
+  .rxdoc .ft{color:#000!important}
+  .rxside h4{color:#000!important}
+  .rxdoc .pinfo,.rxdoc .pinfo b{color:#000!important}
+}
+/* ===== أرشيف الروشتات ===== */
+.rxsearch{margin:12px 0 10px}
+.rxrow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-1);margin-bottom:10px;overflow:hidden}
+.rxrow .top{display:flex;gap:10px;align-items:center;padding:12px 13px;width:100%;background:none;border:0;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.rxrow .av{flex:0 0 40px;height:40px;border-radius:12px;background:var(--brand-50);color:var(--brand-600);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.rxrow .mn{flex:1;min-width:0}
+.rxrow .mn b{display:block;font-size:14px;font-weight:700;color:var(--ink-900)}
+.rxrow .mn span{display:block;font-size:12px;color:var(--ink-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxrow .dt2{flex:0 0 auto;font-size:11.5px;color:var(--ink-400);font-weight:700}
+.rxrow .ops{display:flex;gap:6px;padding:0 11px 11px;flex-wrap:wrap}
+.rxrow .ops .btn{flex:1;min-width:0;font-size:12px;padding:8px 6px}
+.visitops{display:flex;gap:6px;margin:-4px 0 10px}
+.visitops .btn{flex:1;font-size:12px;padding:8px 6px}
 
 </style>
 </head>
@@ -1550,6 +1571,7 @@ function render(){
   else if(ST.route==='patients')h=viewPatients();
   else if(ST.route==='patient')h=viewPatient();
   else if(ST.route==='rx')h=viewRx();
+  else if(ST.route==='rxlist')h=viewRxList();
   else if(ST.route==='money')h=viewMoney();
   else if(ST.route==='invoice')h=viewInvoice();
   else if(ST.route==='report')h=viewReport();
@@ -1571,12 +1593,13 @@ function render(){
   v.style.animation='none';void v.offsetWidth;v.style.animation='';
   ST.dir='fwd';
   var _bb=document.getElementById('backBtn');
-  if(_bb)_bb.classList.toggle('hidden',!(ST.route==='patient'||ST.route==='rx'));
+  if(_bb)_bb.classList.toggle('hidden',!(ST.route==='patient'||ST.route==='rx'||ST.route==='rxlist'));
   if(ST.route==='rx')bindRxSuggest();
+  if(ST.route==='rxlist')bindRxSearch();
   var tabs=document.querySelectorAll('nav.tabs .t');
   for(var i=0;i<tabs.length;i++){
     var _tb=tabs[i].getAttribute('data-tab');
-    tabs[i].classList.toggle('on',_tb===((ST.route==='patient')?'patients':(ST.route==='rx')?'appts':(ST.route==='invoice'||ST.route==='report')?'money':ST.route));
+    tabs[i].classList.toggle('on',_tb===((ST.route==='patient')?'patients':(ST.route==='rxlist')?'more':(ST.route==='rx')?'appts':(ST.route==='invoice'||ST.route==='report')?'money':ST.route));
     var _hide=(_tb==='money'&&!can('money.view'))||(_tb==='appts'&&!can('appts.view'))||(_tb==='patients'&&!can('patients.view'));
     tabs[i].style.display=_hide?'none':'';
   }
@@ -1734,6 +1757,12 @@ function viewPatient(){
         (v.complaint?'<div class="rx"><i>الشكوى:</i> '+esc(v.complaint)+'</div>':'')+
         (names?'<div class="rx"><i>الروشتة:</i> '+esc(names)+'</div>':'<div class="rx muted">زيارة بدون روشتة</div>')+
         '</button>';
+      if((v.rx||[]).length){
+        h+='<div class="visitops">'+
+          '<button class="btn ghost" data-act="rx-reprint" data-id="'+v.id+'">إعادة طباعة</button>'+
+          (can('rx.edit')?'<button class="btn ghost" data-act="rx-clone" data-id="'+v.id+'">زيارة جديدة</button>':'')+
+          '</div>';
+      }
     });
   }
   return h;
@@ -1792,6 +1821,60 @@ function viewRx(){
   return h;
 }
 
+/* ============ أرشيف الروشتات ============ */
+function rxArchiveList(){
+  var q=String(ST.rxq||'').trim().toLowerCase();
+  var out=(DB.visits||[]).filter(function(v){return (v.rx&&v.rx.length)||v.dx||v.complaint;});
+  out.sort(function(a,b){return ((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||''));});
+  if(!q)return out;
+  return out.filter(function(v){
+    var p=ptById(v.patient_id)||{};
+    var hay=[p.name||'',p.phone||'',v.date||'',fmtDate(v.date),v.dx||'',v.complaint||'',(v.rx||[]).map(function(r){return r.name;}).join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(q)>-1;
+  });
+}
+function rxRowHtml(v){
+  var p=ptById(v.patient_id)||{name:'مريض'};
+  var n=(v.rx||[]).length;
+  var sub=[v.dx||v.complaint||'بدون تشخيص',n?(n+' دوا'):'بدون أدوية'].join(' · ');
+  return '<div class="rxrow">'+
+    '<button class="top" data-act="visit-open" data-id="'+v.id+'">'+
+      '<span class="av">'+esc(String(p.name||'؟').trim().charAt(0))+'</span>'+
+      '<span class="mn"><b>'+esc(p.name||'مريض')+'</b><span>'+esc(sub)+'</span></span>'+
+      '<span class="dt2">'+esc(fmtDate(v.date))+'</span>'+
+    '</button>'+
+    '<div class="ops">'+
+      (can('rx.edit')?'<button class="btn ghost" data-act="rx-reprint" data-id="'+v.id+'">إعادة طباعة</button>':'')+
+      (can('rx.edit')?'<button class="btn ghost" data-act="rx-clone" data-id="'+v.id+'">زيارة جديدة</button>':'')+
+      '<button class="btn ghost" data-act="pt-open" data-id="'+esc(v.patient_id)+'">الملف</button>'+
+    '</div></div>';
+}
+function rxListBody(){
+  var list=rxArchiveList();
+  if(!list.length){
+    var q=String(ST.rxq||'').trim();
+    return '<div class="empty"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H4V4z"/><path d="M9 13h6M9 17h4"/></svg></div>'+
+      '<h3>'+(q?'مفيش نتايج':'لسه مفيش روشتات')+'</h3><p>'+(q?'جرّب اسم تاني أو تاريخ مختلف.':'أول ما تحفظ روشتة هتظهر هنا.')+'</p></div>';
+  }
+  var h='<div class="small muted" style="margin:0 2px 8px">'+list.length+' روشتة</div>';
+  list.forEach(function(v){h+=rxRowHtml(v);});
+  return h;
+}
+function viewRxList(){
+  if(!can('patients.view'))return noAccess();
+  var h='<div class="rxsearch"><input class="field" id="rxq" value="'+esc(ST.rxq||'')+'" placeholder="ابحث باسم المريض أو التاريخ" autocomplete="off" inputmode="search"></div>';
+  h+='<div id="rxListBody">'+rxListBody()+'</div>';
+  return h;
+}
+function bindRxSearch(){
+  var i=document.getElementById('rxq');if(!i)return;
+  i.addEventListener('input',function(){
+    ST.rxq=i.value;
+    var b=document.getElementById('rxListBody');
+    if(b)b.innerHTML=rxListBody();
+  });
+}
+
 /* ============ more / settings ============ */
 function viewMore(){
   var s=DB.settings;
@@ -1836,6 +1919,10 @@ function viewMore(){
   if(can('catalog.edit'))h+=row({icon:I.file,title:'كتالوج الخدمات والأسعار',sub:(ensureCatalog().length+' خدمة · كشف '+mny(catPrice('new'))+' · إعادة '+mny(catPrice('follow'))),act:'go-catalog'});
   if(can('settings.edit'))h+=row({icon:I.brush,title:'الألوان',sub:themeName(DB.settings.theme),act:'theme-pick'});
   h+=row({icon:I.card,title:'مدة الإعادة',sub:String(DB.settings.followDays||14)+' يوم من آخر زيارة',act:can('catalog.edit')?'price-edit':''});
+  h+='</div>';
+
+  h+='<div class="setgroup"><h3>الروشتات</h3>';
+  h+=row({icon:I.file,title:'كل الروشتات',sub:((DB.visits||[]).filter(function(v){return (v.rx&&v.rx.length)||v.dx;}).length)+' روشتة محفوظة — ابحث واطبع تاني',act:'go-rxlist'});
   h+='</div>';
 
   h+='<div class="setgroup"><h3>البيانات</h3>';
@@ -2938,6 +3025,28 @@ document.addEventListener('click',function(e){
   if(act==='ga-apply'){gaApply(id,v);return;}
   if(act==='rx-cancel'){if(!confirm('تطلع من غير ما تحفظ الروشتة؟'))return;ST.draft=null;go('patient',{pt:ST.pt});return;}
   if(act==='visit-open'){var vv=visitById(id);if(vv)rxDoc(vv);return;}
+  if(act==='go-rxlist'){closeSheet();ST.rxq='';go('rxlist');return;}
+  if(act==='rx-reprint'){
+    var _v4=visitById(id);if(!_v4)return;
+    rxDoc(_v4);
+    setTimeout(function(){try{window.print();}catch(e){}},700);
+    return;
+  }
+  if(act==='rx-clone'){
+    var _v5=visitById(id);if(!_v5)return;
+    var _p5=ptById(_v5.patient_id);if(!_p5)return;
+    closeSheet();
+    var _n5=new Date(),_t5=visitTypeFor(_p5.id,today());
+    ST.draft={patient_id:_p5.id,date:today(),time:pad(_n5.getHours())+':'+pad(_n5.getMinutes()),
+      complaint:'',dx:_v5.dx||'',notes:'',
+      rx:(_v5.rx||[]).map(function(r){return {name:r.name,dose:r.dose||'',dur:r.dur||'',note:r.note||''};}),
+      appt_id:'',vtype:_t5.type,fee:_t5.fee,lastVisit:_t5.last,gap:_t5.gap,typeChanged:false,services:[],
+      doctor_id:defaultDoctorId(),branch_id:curBranch(),from_visit:_v5.id};
+    ST.draft.vit=_v5.vit?{temp:_v5.vit.temp||'',weight:_v5.vit.weight||'',bp:_v5.vit.bp||'',pulse:_v5.vit.pulse||''}:{};
+    go('rx',{draft:ST.draft});
+    toast('نسخة من روشتة '+fmtDate(_v5.date));
+    return;
+  }
   if(act==='rx-print'){window.print();return;}
   if(act==='rx-share'){
     var vv2=visitById(id);if(!vv2)return;
@@ -3281,7 +3390,7 @@ function checkPw(pw){
   return checkUserPw(u,pw);
 }
 
-var APP_VER='3.0.4';
+var APP_VER='3.0.5';
 var SUPPORT_PHONE='';   /* ← رقم صاحب البرنامج للدعم، لو فاضي بيظهر نص بس */
 var FIX={act:null,file:null,when:null};
 
@@ -4006,6 +4115,7 @@ function routePerm(r){
   if(r==='patients')return 'patients.view';
   if(r==='patient')return 'patients.view';
   if(r==='rx')return 'rx.edit';
+  if(r==='rxlist')return 'patients.view';
   if(r==='money')return 'money.view';
   if(r==='invoice')return 'money.edit';
   if(r==='report')return 'reports.view';
@@ -5842,7 +5952,7 @@ if('serviceWorker' in navigator){
   try{navigator.serviceWorker.register('sw.js');}catch(e){}
 }
 </script>
-<footer class="legal-links" style="max-width:780px;margin:0 auto;padding:18px 16px 36px;font-size:13.5px;line-height:2;text-align:center;opacity:.92"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="license.html">الترخيص والمصادر</a> · <a href="copyright.html">حقوق الملكية</a> · <a href="https://t.me/instinct_telegram_bot" rel="noopener">تواصل معنا على تليجرام</a></footer>
+<footer class="legal-links" style="max-width:780px;margin:0 auto;padding:18px 16px calc(var(--navh) + 74px);font-size:13.5px;line-height:2;text-align:center;opacity:.92"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="license.html">الترخيص والمصادر</a> · <a href="copyright.html">حقوق الملكية</a> · <a href="https://t.me/instinct_telegram_bot" rel="noopener">تواصل معنا على تليجرام</a></footer>
 <script src="https://visits.hamdyomar532.workers.dev/t.js" data-site="eyada" defer></script>
 </body>
 </html>
