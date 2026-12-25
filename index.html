@@ -664,25 +664,32 @@ footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px)}
 .rxside .lab:before{content:'•';position:absolute;left:0;top:2px;opacity:.75}
 .labchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 @media print{.rxdoc{grid-template-columns:1fr 34mm;gap:6mm}.rxside{border:1px solid #000;border-radius:6px;padding:6px}}
+/* ============ خلفية الروشتة (watermark) ============ */
+.rxmain{position:relative}
+.rxdoc .rxmain>.rxwm{position:absolute;left:2%;right:2%;top:20%;bottom:17%;display:grid;place-items:center;
+  pointer-events:none;z-index:0;overflow:hidden}
+.rxwm svg,.rxwm img{width:72%;max-height:100%;object-fit:contain;opacity:var(--wmop,.08);filter:grayscale(1)}
+.rxwm img{border-radius:10px;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 38%,rgba(0,0,0,0) 76%);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000 38%,rgba(0,0,0,0) 76%)}
+.rxdoc .rxmain>.rxwm~*{position:relative;z-index:1}
+.rxdoc .rxmain>.hd{position:relative;z-index:1}
+body.paper-portrait .rxdoc .rxmain>.rxwm{top:17%;bottom:15%}
+body.paper-portrait .rxwm svg,body.paper-portrait .rxwm img{width:64%}
+.p-only{display:none}
+.file-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pickrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pickname{font-size:12.5px;color:var(--ink-500);font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media print{
+  .rxwm svg,.rxwm img{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#000!important}
+  .s-only{display:none!important}
+  .p-only{display:inline!important}
+}
 @media print{
   .rxdoc{break-inside:avoid}
   .rxside{break-inside:avoid;page-break-inside:avoid}
   body.paper-portrait .rxdoc{grid-template-columns:1fr 27mm;gap:5mm}
   body.paper-portrait .rxside{font-size:9.5px;padding:5px}
   body.paper-portrait .rxdoc{font-size:12px}
-  /* ============ خلفية الروشتة (watermark) ============ */
-  .rxmain{position:relative}
-  .rxdoc .rxmain>.rxwm{position:absolute;left:2%;right:2%;top:20%;bottom:17%;display:grid;place-items:center;
-    pointer-events:none;z-index:0;overflow:hidden;opacity:1}
-  .rxwm svg,.rxwm img{width:72%;max-height:100%;object-fit:contain;opacity:var(--wmop,.08);filter:grayscale(1)}
-  .rxwm img{border-radius:10px}
-  .rxdoc .rxmain>.rxwm~*{position:relative;z-index:1}
-  .rxdoc .rxmain>.hd{position:relative;z-index:1}
-  body.paper-portrait .rxdoc .rxmain>.rxwm{top:17%;bottom:15%}
-  body.paper-portrait .rxwm svg,body.paper-portrait .rxwm img{width:64%}
-  @media print{
-    .rxwm svg,.rxwm img{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#000!important}
-  }
   .rxdoc,.rxdoc *{color:#000!important}
   .rxdoc ol small{color:#000!important;opacity:1!important}
   .rxdoc .hd h3{color:#000!important}
@@ -1538,6 +1545,29 @@ function vitalsText(v){
   if(x.pulse)p.push('نبض '+x.pulse);
   return p.join(' · ');
 }
+/* أسماء التحاليل بالإنجليزي في الطباعة بس — الشاشة تفضل عربي */
+var LAB_EN=[
+  [/\bTSH\b|غدة\s*درقي|thyroid/i,'TSH'],
+  [/\bCBC\b|صورة\s*دم|دم\s*كاملة|complete blood/i,'CBC'],
+  [/سكر\s*صائم|fasting\s*glucose|\bFBG\b/i,'Fasting glucose'],
+  [/تراكمي|\bHbA1c\b|A1c/i,'HbA1c'],
+  [/وظائف\s*كل|كلى|kidney|renal/i,'Kidney function'],
+  [/وظائف\s*كبد|كبد|liver/i,'Liver function'],
+  [/فصيلة\s*دم|blood\s*group|\bABO\b/i,'Blood group'],
+  [/مزرعة\s*بول|urine\s*culture/i,'Urine culture'],
+  [/تحليل\s*بول|بول|urine\s*analysis|urinalysis/i,'Urine analysis'],
+  [/فيتامين\s*د|vitamin\s*d/i,'Vitamin D'],
+  [/حديد|ferritin|iron/i,'Iron & Ferritin'],
+  [/\bCRP\b/i,'CRP'],
+  [/دهون|lipid|cholesterol/i,'Lipid profile'],
+  [/سونار|ultrasound|\bUS\b/i,'Obstetric ultrasound'],
+  [/أشعة\s*صدر|صدر|chest\s*x/i,'Chest X-ray']
+];
+function labEnglish(name){
+  var n=String(name||'');
+  for(var i=0;i<LAB_EN.length;i++)if(LAB_EN[i][0].test(n))return LAB_EN[i][1];
+  return n;
+}
 function vitalsSideHtml(v){
   var x=vitOf(v),rows='';
   if(x.temp)rows+='<div class="v"><span>Temp</span><b dir="ltr">'+esc(x.temp)+'</b></div>';
@@ -1545,7 +1575,11 @@ function vitalsSideHtml(v){
   if(x.bp)rows+='<div class="v"><span>BP</span><b dir="ltr">'+esc(x.bp)+'</b></div>';
   if(x.pulse)rows+='<div class="v"><span>Pulse</span><b dir="ltr">'+esc(x.pulse)+'</b></div>';
   var labs=(v&&v.labs?v.labs:[]).map(function(l){return (l&&l.name)||String(l||'');}).filter(Boolean);
-  var labHtml=labs.length?'<h4 class="lh">Investigations</h4>'+labs.map(function(n){return '<div class="lab">'+esc(n)+'</div>';}).join(''):'';
+  var labHtml=labs.length?'<h4 class="lh">Investigations</h4>'+labs.map(function(n){
+    var en=labEnglish(n);
+    if(!en||en===n)return '<div class="lab">'+esc(n)+'</div>';
+    return '<div class="lab"><span class="s-only">'+esc(n)+'</span><span class="p-only">'+esc(en)+'</span></div>';
+  }).join(''):'';
   if(!rows&&!labHtml)return '';
   return '<div class="rxside">'+(rows?'<h4>Vitals</h4>'+rows:'')+labHtml+'</div>';
 }
@@ -1990,7 +2024,7 @@ function rxBgCfg(){
   if(!b||typeof b!=='object')b={};
   if(b.mode!=='spec'&&b.mode!=='image')b.mode='none';
   if(b.mode==='image'&&!b.img)b.mode='none';
-  var op=+b.op;if(!(op>0))op=0.08;if(op<0.04)op=0.04;if(op>0.16)op=0.16;
+  var op=+b.op;if(!(op>0))op=(b.mode==='image'?0.12:0.08);if(op<0.04)op=0.04;if(op>0.16)op=0.16;
   b.op=op;
   DB.settings.rxBg=b;
   return b;
@@ -2040,11 +2074,21 @@ function rxLogoSheet(){
       :'<span class="rxdoc" style="display:inline-grid;place-items:center;width:110px;height:110px;border:1px dashed var(--line);border-radius:14px"><span class="mark"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2"><path d="M12 6.5v11M6.5 12h11"/></svg></span></span>')+
     '</div>'+
     '<p class="small muted" style="margin:0 0 10px">اللوجو بيطلع في هيدر الروشتة مكان علامة «+». لو مفيش لوجو بتفضل «+». الصورة بتتصغّر تلقائيًا قبل الحفظ.</p>'+
-    '<label class="f">صورة اللوجو</label><input type="file" id="rlFile" accept="image/*" class="field">'+
+    '<label class="f">صورة اللوجو</label>'+
+    '<div class="pickrow"><input type="file" id="rlFile" accept="image/*" class="file-hidden">'+
+    '<label class="btn sm ghost" for="rlFile" style="cursor:pointer">اختر صورة</label>'+
+    '<span class="pickname" id="rlName">مفيش صورة مختارة</span></div>'+
+
     '<div class="acts"><button class="btn ghost" data-act="sheet-close">إلغاء</button>'+
     (s.logo?'<button class="btn ghost" data-act="logo-del">مسح</button>':'')+
     '<button class="btn primary" data-act="rx-logo-save">حفظ</button></div>';
   openSheet('لوجو العيادة',body);
+  setTimeout(function(){
+    var f=document.getElementById('rlFile'),n=document.getElementById('rlName');
+    if(f)f.addEventListener('change',function(){
+      if(n)n.textContent=(f.files&&f.files[0])?f.files[0].name:'مفيش صورة مختارة';
+    });
+  },30);
 }
 function rxLogoSave(){
   if(!can('settings.edit'))return deny();
@@ -2079,7 +2123,11 @@ function rxBgSheet(){
   if(b.mode==='image'){
     h+='<div class="row" style="gap:10px;align-items:center;margin-bottom:10px">'+
       (b.img?'<img src="'+esc(b.img)+'" alt="" style="width:70px;height:88px;object-fit:cover;border:1px solid var(--line);border-radius:10px">':'<span class="small muted">مفيش صورة</span>')+
-      '<input type="file" id="rbFile" accept="image/*" class="field" style="flex:1">'+
+      '<div style="flex:1;min-width:150px"><div class="pickrow">'+
+      '<input type="file" id="rbFile" accept="image/*" class="file-hidden">'+
+      '<label class="btn sm ghost" for="rbFile" style="cursor:pointer">اختر صورة</label>'+
+      '<span class="pickname" id="rbName">مفيش صورة مختارة</span></div></div>'+
+
       (b.img?'<button class="btn sm ghost" data-act="rx-bg-del">مسح</button>':'')+'</div>';
   }
   if(b.mode!=='none'){
@@ -2091,6 +2139,10 @@ function rxBgSheet(){
     '<button class="btn primary" data-act="rx-bg-save">حفظ</button></div>';
   openSheet('خلفية الروشتة',h,false);
   setTimeout(function(){
+    var bf=document.getElementById('rbFile'),bn=document.getElementById('rbName');
+    if(bf)bf.addEventListener('change',function(){
+      if(bn)bn.textContent=(bf.files&&bf.files[0])?bf.files[0].name:'مفيش صورة مختارة';
+    });
     var r=document.getElementById('rbOp');if(!r)return;
     r.addEventListener('input',function(){
       var v=+r.value||8;
