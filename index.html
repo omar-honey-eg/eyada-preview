@@ -601,7 +601,9 @@ button.setrow:hover{background:var(--surface-2)}
 /* الفوتر في آخر الصفحة + مساحة للشريط السفلي */
 main#view{min-height:calc(100dvh - var(--navh) - 196px);padding-bottom:calc(var(--navh) + 46px)}
 body{padding-bottom:calc(var(--navh) + 40px)}
-footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px)}
+footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px);font-size:12.5px;line-height:1.9;text-align:center;color:var(--ink-500)}
+footer.legal-links a{color:var(--ink-500);text-decoration:none;font-weight:700;border-bottom:0}
+footer.legal-links a:hover,footer.legal-links a:focus{color:var(--brand-600);text-decoration:none}
 #view .acts{padding-bottom:calc(var(--navh) + 30px)}
 /* ===== إعدادات بشكل جديد ===== */
 .setgroup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-1);overflow:hidden;margin-bottom:12px}
@@ -909,15 +911,25 @@ function ddiNorm(s){
 function ddiDrugsIn(name){
   var d=ddiData();if(!d)return [];
   var n=ddiNorm(name);if(!n)return [];
-  var hits=[];
-  for(var id in d.drugs){
-    var x=d.drugs[id]||{},al=(x.ar||[]).concat(x.en||[]);
-    for(var i=0;i<al.length;i++){
-      var a=ddiNorm(al[i]);
-      if(a&&a.length>2&&(n.indexOf(a)>-1||a.indexOf(n)>-1)){hits.push(id);break;}
+  function scan(dir){
+    var found=[];
+    for(var id in d.drugs){
+      var x=d.drugs[id]||{},al=(x.ar||[]).concat(x.en||[]),best=0;
+      for(var i=0;i<al.length;i++){
+        var a=ddiNorm(al[i]);
+        if(!a||a.length<3)continue;
+        var hit=dir==='f'?(n.indexOf(a)>-1):(a.indexOf(n)>-1);
+        if(hit&&a.length>best)best=a.length;
+      }
+      if(best)found.push({id:id,len:best});
     }
+    if(!found.length)return [];
+    var mx=Math.max.apply(null,found.map(function(f){return f.len;}));
+    return found.filter(function(f){return f.len===mx;}).map(function(f){return f.id;});
   }
-  return hits;
+  var fwd=scan('f');
+  if(fwd.length)return fwd;
+  return scan('r');
 }
 function ddiSevRank(s){return {contra:0,high:1,moderate:2}[s]==null?3:{contra:0,high:1,moderate:2}[s];}
 function ddiSevName(s){return {contra:'ممنوع مع بعض',high:'خطر عالي',moderate:'انتبه'}[s]||s;}
@@ -960,6 +972,7 @@ function ddiPanelHtml(names,isPreg){
     h+='<div class="ddi-i '+esc(p.sev)+'"><div class="t"><span class="sev">'+esc(ddiSevName(p.sev))+'</span> <b>'+esc(ddiDrugName(p.a))+'</b> + <b>'+esc(ddiDrugName(p.b))+'</b></div>'+
        '<div class="e">'+esc(p.effect)+'</div>'+
        (p.action?'<div class="a">إيه تعمل: '+esc(p.action)+'</div>':'')+
+       (p.alt?'<div class="a">بديل ممكن: '+esc(p.alt)+'</div>':'')+
        ddiSrcLinks(p.src)+'</div>';
   });
   h+='<div class="ddi-f">أداة مساعدة مش بديل عن حكمك — راجع النشرة أو الصيدلي قبل القرار.</div></div>';
@@ -975,10 +988,11 @@ function obsDelTypeName(id){var l=obsDelTypes();for(var i=0;i<l.length;i++)if(l[
 function obsGpalText(o){
   if(!o)return '';
   var parts=[];
-  if(o.g!=='')parts.push('G'+o.g);
-  if(o.para!=='')parts.push('P'+o.para);
-  if(o.abort!=='')parts.push('A'+o.abort);
-  if(o.live!=='')parts.push('L'+o.live);
+  function has(v){return v!==''&&v!=null&&String(v).trim()!==''&&!isNaN(+v);}
+  if(has(o.g))parts.push('G'+(+o.g));
+  if(has(o.para))parts.push('P'+(+o.para));
+  if(has(o.abort))parts.push('A'+(+o.abort));
+  if(has(o.live))parts.push('L'+(+o.live));
   return parts.join(' ');
 }
 function obsCsCount(o){
@@ -1191,7 +1205,7 @@ function pregCardHtml(p){
   }
   var g=pregGA(p),st=ancStatus(p);
   var h='<div class="card pregcard"><div class="row"><div class="lbl"><b>'+esc(gaFmt(g.days))+'</b>'+
-    '<span>الولادة المتوقعة '+fmtDate(g.edd)+' · '+esc(g.label)+'</span></div>'+
+    '<span> · الولادة المتوقعة '+fmtDate(g.edd)+' · '+esc(g.label)+'</span></div>'+
     '<button class="btn sm ghost" data-act="ob-open" data-id="'+esc(p.id)+'">تعديل</button></div>';
   h+=obsSummaryHtml(p);
   if(o.blood)h+='<div class="small muted" style="margin-top:4px">فصيلة '+esc(o.blood)+(o.rh?' · Rh '+(o.rh==='neg'?'سالب':'موجب'):'')+'</div>';
@@ -1202,12 +1216,12 @@ function pregCardHtml(p){
     h+='<div class="preg-line">'+esc([_wt,_bp].filter(Boolean).join(' · '))+'</div>';
   }
   if(st){
-    var line='';
-    if(st.visit)line+='الزيارة الحالية: '+esc(st.visit.name)+' ('+esc(st.visit.label)+')';
-    if(st.due.length)line+=(line?' · ':'')+'مستحق: '+st.due.map(function(t){return t.name;}).join('، ');
-    else if(st.visit)line+=(line?' · ':'')+'مفيش تحاليل مستحقة في الزيارة دي';
-    if(st.past.length)line+=(line?' · ':'')+'فايت: '+st.past.length+' تحليل';
-    h+='<div class="preg-line">'+line+'</div>';
+    if(st.visit)h+='<div class="preg-line"><b>الزيارة الحالية:</b> '+esc(st.visit.name)+' ('+esc(st.visit.label)+')</div>';
+    var line2='';
+    if(st.due.length)line2+='مستحق: '+esc(st.due.map(function(t){return t.name;}).join('، '));
+    else if(st.visit)line2+='مفيش تحاليل مستحقة في الزيارة دي';
+    if(st.past.length)line2+=(line2?' · ':'')+'فايت: '+st.past.length+' تحليل';
+    if(line2)h+='<div class="preg-line">'+line2+'</div>';
   }
   h+='<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm ghost" data-act="ob-tests" data-id="'+esc(p.id)+'">تحاليل الحمل</button>'+
      '<button class="btn sm ghost" data-act="ga-open" data-id="'+esc(p.id)+'">عمر الجنين</button></div>';
@@ -1319,11 +1333,12 @@ function gaSheet(id){
   var body='<div class="small muted" style="margin-bottom:8px">القاعدة: آخر دورة (LMP + 280 يوم)، أو سونار. لو الاتنين موجودين البرنامج بيمشي على أول سونار تأريخي (ACOG).</div>'+
     '<label class="f">تاريخ آخر دورة</label><input class="field" id="gaLmp" type="date" value="'+esc(o.lmp||'')+'">'+
     '<label class="f">تاريخ السونار</label><input class="field" id="gaScanDate" type="date" value="'+esc(today())+'">'+
-    '<div class="two"><div><label class="f">CRL (مم)</label><input class="field" id="gaCrl" type="number" inputmode="decimal" min="0" step="0.1" placeholder="15–95"></div>'+
+    '<div class="two"><div><label class="f">CRL (مم)</label><input class="field" id="gaCrl" type="number" inputmode="decimal" min="0" step="0.1" placeholder="مثال: 45"></div>'+
     '<div><label class="f">BPD (مم)</label><input class="field" id="gaBpd" type="number" inputmode="decimal" min="0" step="0.1"></div></div>'+
     '<div class="two"><div><label class="f">HC (مم)</label><input class="field" id="gaHc" type="number" inputmode="decimal" min="0" step="0.1"></div>'+
     '<div><label class="f">AC (مم)</label><input class="field" id="gaAc" type="number" inputmode="decimal" min="0" step="0.1"></div></div>'+
     '<label class="f">FL (مم)</label><input class="field" id="gaFl" type="number" inputmode="decimal" min="0" step="0.1">'+
+    '<div class="small muted" style="margin-top:4px">CRL بيتقاس من 15 لـ95 مم بس.</div>'+
     '<div id="gaOut" class="gaout"></div>'+
     '<div class="acts"><button class="btn ghost" data-act="sheet-close">إغلاق</button></div>';
   openSheet('عمر الجنين',body);
@@ -1341,26 +1356,38 @@ function gaCalcRender(){
   var rows=[];
   if(lmp){
     var g=gaFromLmp(lmp,today());
-    rows.push({label:'من آخر دورة ('+fmtDate(lmp)+')',ga:gaFmt(g.days),edd:fmtDate(g.edd),src:'acog',m:'lmp'});
+    rows.push({label:'من آخر دورة ('+fmtDate(lmp)+')',ga:gaFmt(g.days),edd:fmtDate(g.edd),src:'acog',m:'lmp',days:g.days});
   }
   if(crl){
     var c=gaFromCrl(crl,sd);
-    if(c)rows.push({label:'من السونار — CRL '+esc(String(crl))+' مم',ga:gaFmt(c.days),edd:fmtDate(c.edd),src:'bmus',m:'crl'});
+    if(c)rows.push({label:'من السونار — CRL '+esc(String(crl))+' مم',ga:gaFmt(c.days),edd:fmtDate(c.edd),src:'bmus',m:'crl',days:c.days});
   }
   if(m.bpd||m.ac||m.fl||m.hc){
     var u=gaFromHadlock(m,sd);
-    if(u)rows.push({label:'من السونار — '+u.used.join(' + '),ga:gaFmt(u.days),edd:fmtDate(u.edd),src:'hadlock',m:'hadlock'});
+    if(u)rows.push({label:'من السونار — '+u.used.join(' + '),ga:gaFmt(u.days),edd:fmtDate(u.edd),src:'hadlock',m:'hadlock',days:u.days});
   }
   if(!rows.length){box.innerHTML='<div class="small muted">اكتب تاريخ آخر دورة أو قياسات السونار.</div>';return;}
   var cfg=specGaCfg()||{sources:[]};
   var h='';
+  function tri(days){return days<98?'الثلث الأول':(days<196?'الثلث الثاني':'الثلث الثالث');}
   rows.forEach(function(r){
     var s=(cfg.sources||[]).filter(function(x){return x.id===r.src;})[0]||{};
-    h+='<div class="garow"><div class="l"><b>'+r.ga+'</b><span>'+r.label+'</span><span class="muted">ولادة متوقعة: '+r.edd+'</span>'+
+    var dd=Math.round(r.days||0);
+    h+='<div class="garow"><div class="l"><b>'+r.ga+'</b><span>'+r.label+'</span>'+
+      '<span class="muted">يعني: '+esc(tri(dd))+' · '+Math.floor(dd/7)+' أسبوع و'+(dd%7)+' يوم</span>'+
+      '<span class="muted">ولادة متوقعة: '+r.edd+'</span>'+
       (s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener" class="src">'+esc(s.name||'المصدر')+'</a>':'')+'</div>'+
       '<button class="btn sm ghost" data-act="ga-apply" data-v="'+esc(r.m)+'">استخدم ده</button></div>';
   });
   if(crl&&(+crl<15||+crl>95))h+='<div class="small muted" style="margin-top:6px">معادلة CRL معمولة لقياسات 15–95 مم.</div>';
+  if(rows.length>1){
+    var ds=rows.map(function(r){return Math.round(r.days||0);});
+    var spread=Math.max.apply(null,ds)-Math.min.apply(null,ds);
+    h+='<div class="small '+(spread>7?'warn':'')+'" style="margin-top:8px">فرق بين الحسابات: <b>'+spread+' يوم</b>'+
+      (spread>7?' — الفرق كبير، راجع أي قياس تعتمد عليه. ACOG 700 بتمشي على السونار في الحالات دي (الحدود بتختلف حسب عمر الحمل).':' — متقارب.')+'</div>';
+  }
+  h+='<div class="small muted" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">'+
+     'حساب تعليمي مبني على المعادلات المكتوب مصدرها فوق — <b>مش بديل عن مراجعة طبيب</b> ولا عن قراءة تقرير السونار كامل.</div>';
   box.innerHTML=h;
 }
 function gaApply(pid,method){
@@ -1480,6 +1507,14 @@ function labsHtml(d){
   sel.forEach(function(n){if(all.indexOf(n)<0)all.push(n);});
   var h='<div class="card labsbox"><div class="row"><b style="font-size:14px">تحاليل مطلوبة</b><span class="spacer"></span>'+
     '<span class="small muted labcount">'+(sel.length?sel.length+' تحليل':'بتطلع في العمود الجانبي')+'</span></div>';
+  var _st=(curSpec()||{}).tests||[];
+  if(_st.length){
+    h+='<div class="small muted" style="margin:8px 0 5px">طلبات سريعة — '+esc(curSpec().name||'')+'</div>'+
+      '<div class="labchips">'+_st.map(function(n){
+        return '<button class="qchip'+(sel.indexOf(n)>-1?' on':'')+'" data-act="lab-toggle" data-v="'+esc(n)+'">'+esc(n)+'</button>';
+      }).join('')+'</div>'+
+      '<div class="small muted" style="margin:10px 0 5px">كل التحاليل</div>';
+  }
   h+='<div class="labchips">'+all.map(function(n){
     return '<button class="qchip'+(sel.indexOf(n)>-1?' on':'')+'" data-act="lab-toggle" data-v="'+esc(n)+'">'+esc(n)+'</button>';
   }).join('')+'</div>';
@@ -1614,7 +1649,7 @@ var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','ا�
 var MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function wdName(s){return WD[parseISO(s).getDay()];}
 function fmtDate(s){var d=parseISO(s);return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear();}
-function fmtShort(s){var d=parseISO(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1);}
+function fmtShort(s){var d=parseISO(s);return d.getDate()+' '+MO[d.getMonth()];}
 function fmtTime(t){if(!t)return '—';var p=t.split(':');var h=+p[0];var ap=h<12?'ص':'م';var hh=h%12;if(hh===0)hh=12;return hh+':'+(p[1]||'00')+' '+ap;}
 function addDays(s,n){var d=parseISO(s);d.setDate(d.getDate()+n);return iso(d);}
 
@@ -1962,10 +1997,13 @@ function gaShort(days){
   var d=Math.max(0,Math.round(+days||0));
   return Math.floor(d/7)+'w'+(d%7)+'d';
 }
+var EN_MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function dmy(iso){
+  /* صيغة إنجليزية غير قابلة للبس: 9 Jul 2027 (مش 9/7/2027) */
   var p=String(iso||'').split('-');
   if(p.length!==3)return String(iso||'');
-  return (+p[2])+'/'+(+p[1])+'/'+p[0];
+  var mo=EN_MO[(+p[1])-1]||'';
+  return (+p[2])+' '+mo+' '+p[0];
 }
 function paperMode(){
   DB.settings=DB.settings||{};
@@ -3987,7 +4025,7 @@ function checkPw(pw){
   return checkUserPw(u,pw);
 }
 
-var APP_VER='3.0.9';
+var APP_VER='3.0.12';
 var SUPPORT_PHONE='';   /* ← رقم صاحب البرنامج للدعم، لو فاضي بيظهر نص بس */
 var FIX={act:null,file:null,when:null};
 
@@ -6597,7 +6635,7 @@ if('serviceWorker' in navigator){
   try{navigator.serviceWorker.register('sw.js');}catch(e){}
 }
 </script>
-<footer class="legal-links" style="max-width:780px;margin:0 auto;padding:18px 16px calc(var(--navh) + 74px);font-size:13.5px;line-height:2;text-align:center;opacity:.92"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="license.html">الترخيص والمصادر</a> · <a href="copyright.html">حقوق الملكية</a> · <a href="https://t.me/instinct_telegram_bot" rel="noopener">تواصل معنا على تليجرام</a></footer>
+<footer class="legal-links" style="max-width:780px;margin:0 auto;padding:18px 16px calc(var(--navh) + 74px);font-size:12.5px;line-height:1.9;text-align:center;opacity:.95"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="license.html">الترخيص والمصادر</a> · <a href="copyright.html">حقوق الملكية</a> · <a href="https://t.me/instinct_telegram_bot" rel="noopener">تواصل معنا على تليجرام</a></footer>
 <script src="https://visits.hamdyomar532.workers.dev/t.js" data-site="eyada" defer></script>
 </body>
 </html>
