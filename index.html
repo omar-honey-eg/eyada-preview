@@ -17,21 +17,21 @@
 <style>
 /* ============ نظام التصميم — الاتجاه الحيوي ============ */
 :root{
-  --navh:62px;--r-lg:22px;--r-md:16px;--r-sm:12px;
+  --navh:62px;--r-lg:20px;--r-md:14px;--r-sm:10px;
   --t-fast:150ms;--t-mid:200ms;--t-slow:250ms;--ease:cubic-bezier(.22,.61,.36,1);
 }
 
 /* ================= الثيمات — كل ألوان البرنامج هنا وبس ================= */
 /* غامق راقي (الافتراضي) */
 :root,[data-theme="dark"]{
-  --brand-50:#eef4f3;--brand-100:#d9e7e4;--brand-200:#b6d0cb;--brand-300:#8ab5af;
-  --brand-500:#17605f;--brand-600:#0f3d3e;--brand-700:#0c3233;--brand-900:#072324;
-  --ink-900:#16211f;--ink-700:#35463f;--ink-500:#5f716a;--ink-400:#8c9b94;--ink-200:#ded5c6;
-  --surface:#ffffff;--surface-2:#fbf7f0;--line:#ece3d4;
+  --brand-50:#effcf9;--brand-100:#d3f5ee;--brand-200:#a7eadf;--brand-300:#5fd6c6;
+  --brand-500:#0d9488;--brand-600:#0f766e;--brand-700:#115e59;--brand-900:#0b3d3a;
+  --ink-900:#0f172a;--ink-700:#334155;--ink-500:#64748b;--ink-400:#94a3b8;--ink-200:#e2e8f0;
+  --surface:#ffffff;--surface-2:#f4f6f9;--line:#e6eaf0;
   --ok:#15803d;--ok-bg:#e7f6ee;--warn:#a16207;--warn-bg:#fbf0d8;
   --danger:#b91c1c;--danger-bg:#fdeaea;--info:#155e6b;--info-bg:#e1eef0;
-  --gold:#c9a227;--accent:#c9a227;--theme-color:#0f3d3e;
-  --shadow-1:0 6px 18px rgba(7,35,36,.08);--shadow-2:0 12px 30px rgba(7,35,36,.16);
+  --gold:#0d9488;--accent:#0d9488;--theme-color:#0b3d3a;
+  --shadow-1:0 1px 2px rgba(15,23,42,.05),0 6px 16px rgba(15,23,42,.06);--shadow-2:0 10px 28px rgba(15,23,42,.12);
 }
 [data-theme="dark"] h2.sec .ln{background:linear-gradient(to left,var(--gold),rgba(201,162,39,0))}
 [data-theme="dark"] .pcard .meta span:first-child{border-color:rgba(201,162,39,.45)}
@@ -116,7 +116,7 @@
   display:grid;place-items:center;font-size:13px;font-weight:800}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--surface-2)}
-body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+body{font-family:"IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   color:var(--ink-900);font-size:16.5px;line-height:1.72;-webkit-text-size-adjust:100%;
   padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 34px)}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;
@@ -576,6 +576,42 @@ button.setrow:hover{background:var(--surface-2)}
 .dxn{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dxbar{flex:1;height:8px;background:var(--surface-2);border-radius:6px;overflow:hidden}
 .dxbar i{display:block;height:100%;background:var(--brand-500)}
+
+/* ===== 3.0 — الشكل الجديد ===== */
+.hero{position:relative;border-radius:var(--r-lg);overflow:hidden;margin:6px 0 14px;background:#0b3d3a;box-shadow:var(--shadow-2)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.hero .ov{position:absolute;inset:auto 0 0 0;padding:16px 16px 18px;background:linear-gradient(180deg,rgba(6,42,40,0) 0%,rgba(6,42,40,.55) 32%,rgba(6,42,40,.88) 62%,rgba(6,42,40,.97) 100%);color:#fff}
+.hero .ov b,.hero .ov span{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.hero .ov b{display:block;font-size:17px;line-height:1.35}
+.hero .ov span{display:block;font-size:12.5px;opacity:.9;margin-top:3px}
+.hero .ov .cta{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#fff;color:#0b3d3a;border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:13px}
+.specgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 6px}
+.speccard{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--surface);box-shadow:var(--shadow-1);text-align:start}
+.speccard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.speccard .cap{padding:9px 11px 11px}
+.speccard .cap b{display:block;font-size:13.5px}
+.speccard .cap span{display:block;font-size:11.5px;color:var(--ink-500);margin-top:2px;line-height:1.4}
+.speccard.on{border-color:var(--brand-500);box-shadow:0 0 0 2px var(--brand-100)}
+.empty .pic{width:min(230px,68%);border-radius:var(--r-md);margin:0 auto 10px;display:block;opacity:.95}
+.rxdoc .hd .mark{width:52px;height:52px;border-radius:12px;object-fit:cover}
+@media print{.rxdoc .hd .mark{width:44px;height:44px}}
+
+/* الفوتر في آخر الصفحة + مساحة للشريط السفلي */
+main#view{min-height:calc(100dvh - var(--navh) - 150px);padding-bottom:calc(var(--navh) + 26px)}
+footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 22px)}
+/* ===== إعدادات بشكل جديد ===== */
+.setgroup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-1);overflow:hidden;margin-bottom:12px}
+.setgroup>h3{font-size:12px;color:var(--ink-500);font-weight:800;letter-spacing:.2px;padding:12px 14px 6px;margin:0}
+.setrow2{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line);width:100%;background:none;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.setrow2:first-of-type{border-top:0}
+.setrow2 .ic2{flex:0 0 38px;height:38px;border-radius:12px;background:var(--brand-50);color:var(--brand-600);display:flex;align-items:center;justify-content:center}
+.setrow2 .ic2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.setrow2 .tx2{flex:1;min-width:0}
+.setrow2 .tx2 b{display:block;font-size:14px;font-weight:700;color:var(--ink-900)}
+.setrow2 .tx2 span{display:block;font-size:12px;color:var(--ink-500);margin-top:2px;line-height:1.45}
+.setrow2 .go2{flex:0 0 auto;color:var(--ink-400);font-size:18px;font-weight:700}
+.setrow2:active{background:var(--surface-2)}
+.setrow2.danger .ic2{background:var(--danger-bg);color:var(--danger)}
 .histcard{margin-top:10px}
 .rxlogo{width:52px;height:52px;object-fit:contain;border-radius:8px}
 .rxdoc .hd{display:flex;gap:10px;align-items:center}
@@ -1414,7 +1450,7 @@ function pregStripHtml(p,d){
   if(!p||!pregActive(p))return '';
   var g=pregGA(p);if(!g)return '';
   var h='<div class="card pregstrip"><div class="row"><div class="lbl"><b>عمر الحمل: '+esc(gaFmt(g.days))+'</b>'+
-    '<span>ولادة متوقعة '+fmtDate(g.edd)+' · '+esc(g.label)+'</span></div></div>';
+    '<span> · ولادة متوقعة '+fmtDate(g.edd)+' · '+esc(g.label)+'</span></div></div>';
   var st=ancStatus(p);
   if(st&&st.visit){
     h+='<div class="preg-line">'+esc(st.visit.name)+' ('+esc(st.visit.label)+')';
@@ -1553,7 +1589,12 @@ function render(){
 function viewHome(){
   var t=today(),list=apptsOf(t).filter(function(a){return a.status!=='cancelled';});
   var hr=new Date().getHours(),greet=hr<12?'صباح الخير':(hr<18?'نهارك سعيد':'مساء الخير');
-  var h='<p class="hello">'+wdName(t)+'، '+fmtDate(t)+'</p>';
+  var h='';
+  h+='<div class="hero"><img src="assets/hero-doctor.jpg" alt="" loading="eager">'+
+     '<div class="ov"><b>'+esc(greet)+' — '+esc(DB.settings.clinic||'عيادتي')+'</b>'+
+     '<span>'+esc(wdName(t))+'، '+esc(fmtDate(t))+' · '+list.length+' موعد النهارده</span>'+
+     (can('appts.edit')?'<button class="cta" data-act="appt-new">+ موعد جديد</button>':'')+
+     '</div></div>';
   h+='<div class="stats">'+
      '<div class="stat"><b>'+list.length+'</b><span>مواعيد النهارده</span></div>'+
      '<div class="stat"><b>'+DB.patients.length+'</b><span>مريض في الملفات</span></div>'+
@@ -1563,6 +1604,18 @@ function viewHome(){
   if(can('patients.view'))h+='<button class="bigbtn" data-act="go-patients"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg></span><span class="txt"><b>المرضى</b><span>ملفات وتاريخ زيارات</span></span></button>';
   if(can('appts.view'))h+='<button class="bigbtn" data-act="go-appts"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><span class="txt"><b>المواعيد</b><span>يوم بيوم</span></span></button>';
   h+='</div>';
+  var _imgs={obgyn:'card-obgyn.jpg',dental:'card-dental.jpg',gen:'card-internal.jpg',peds:'card-peds.jpg'};
+  if(specList().length>1){
+    h+='<h2 class="sec">التخصص<span class="ln"></span>'+(can('settings.edit')?'<button data-act="spec-pick">تغيير</button>':'')+'</h2>';
+    h+='<div class="specgrid">';
+    specList().forEach(function(sp){
+      var img=_imgs[sp.id]||'card-internal.jpg';
+      h+='<button class="speccard'+(sp.id===curSpecId()?' on':'')+'" data-act="spec-set" data-id="'+esc(sp.id)+'">'+
+         '<img src="assets/'+esc(img)+'" alt="" loading="lazy">'+
+         '<span class="cap"><b>'+esc(sp.name)+'</b><span>'+esc(sp.hint||'')+'</span></span></button>';
+    });
+    h+='</div>';
+  }
   h+='<div class="toolbar">';
   if(can('rx.edit'))h+='<button class="tool" data-act="rx-quick"><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H4V4z"/><path d="M9 12h6M12 9v6"/></svg></span>روشتة</button>';
   h+='<button class="tool" data-act="search-patients"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>بحث</button>';
@@ -1571,7 +1624,7 @@ function viewHome(){
   h+='</div>';
   h+='<h2 class="sec">مواعيد النهارده<span class="ln"></span>'+(list.length?'<button data-act="go-appts">كل المواعيد</button>':'')+'</h2>';
   if(!list.length){
-    h+='<div class="empty"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></div><h3>مفيش مواعيد النهارده</h3><p>ابدأ بموعد جديد.</p></div>';
+    h+='<div class="empty"><img class="pic" src="assets/empty-waiting.jpg" alt=""><h3>مفيش مواعيد النهارده</h3><p>ابدأ بموعد جديد.</p></div>';
   }else{
     list.slice(0,4).forEach(function(a){h+=apptRow(a);});
   }
@@ -1696,7 +1749,7 @@ function viewRx(){
     : ('كشف'+(d.lastVisit?' — آخر زيارة قبل '+daysWord(d.gap):' — أول زيارة'));
   h+='<div class="card vtype"><div class="row"><div class="lbl"><b>'+esc(tNote)+'</b>'+
      '<span>'+(d.typeChanged?'الدكتور غيّر النوع':'النوع اتحدد تلقائي')+' · '+mny(tFee)+'</span></div>'+
-     '<button class="btn sm ghost" data-act="rx-type">'+(tType==='follow'?'خليه كشف':'خليه إعادة')+'</button></div></div>';
+     '<button class="btn sm ghost" data-act="rx-type">'+(tType==='follow'?'تحويل لكشف':'تحويل لإعادة')+'</button></div></div>';
   h+='<label class="f">الشكوى</label><input class="field" id="rxComplaint" value="'+esc(d.complaint||'')+'" placeholder="مثال: التهاب في الحلق من ٣ أيام">';
   h+='<label class="f">التشخيص</label><input class="field" id="rxDx" value="'+esc(d.dx||'')+'" placeholder="مثال: التهاب لوزتين حاد">';
   h+=vitalsHtml(d);
@@ -1737,53 +1790,67 @@ function viewRx(){
 /* ============ more / settings ============ */
 function viewMore(){
   var s=DB.settings;
-  var h='<div class="card" style="margin-top:12px"><div class="row"><b>'+esc(s.clinic||'عيادتي')+'</b><span class="spacer"></span>'+
+  function row(o){
+    return '<button class="setrow2'+(o.danger?' danger':'')+'" '+(o.act?('data-act="'+o.act+'"'+(o.id?' data-id="'+esc(o.id)+'"':'')):'')+(o.onclick?(' onclick="'+o.onclick+'"'):'')+'>'+
+      '<span class="ic2">'+o.icon+'</span>'+
+      '<span class="tx2"><b>'+esc(o.title)+'</b><span>'+esc(o.sub||'')+'</span></span>'+
+      '<span class="go2">‹</span></button>';
+  }
+  var I={
+    user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>',
+    shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>',
+    branch:'<svg viewBox="0 0 24 24"><path d="M6 4v10a4 4 0 004 4h8"/><circle cx="6" cy="4" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>',
+    box:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4"/></svg>',
+    card:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg>',
+    file:'<svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H4V4z"/><path d="M9 13h6M9 17h4"/></svg>',
+    tag:'<svg viewBox="0 0 24 24"><path d="M4 12l8-8 8 8-8 8z"/><circle cx="12" cy="12" r="1.4"/></svg>',
+    brush:'<svg viewBox="0 0 24 24"><path d="M4 20c3 0 4-1 4-4"/><path d="M14 4l6 6-8 8H6z"/></svg>',
+    key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H20M17 12v3"/></svg>',
+    cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 000-8 5 5 0 00-9.6 1.5A3.5 3.5 0 007 18z"/></svg>',
+    share:'<svg viewBox="0 0 24 24"><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg>',
+    down:'<svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg>',
+    up:'<svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M8 14l4-4 4 4"/><path d="M5 5h14"/></svg>',
+    out:'<svg viewBox="0 0 24 24"><path d="M14 4h6v16h-6"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.6-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.6z"/></svg>'
+  };
+  var h='';
+  h+='<div class="card" style="margin-top:12px"><div class="row"><b style="font-size:16px">'+esc(s.clinic||'عيادتي')+'</b><span class="spacer"></span>'+
     (can('settings.edit')?'<button class="btn sm ghost" data-act="set-edit">تعديل</button>':'')+'</div>'+
     '<div class="small muted" style="margin-top:4px">'+esc([s.doctor,s.phone].filter(Boolean).join(' · ')||'كمّل بيانات العيادة')+'</div></div>';
-  h+='<div class="card">';
-  h+='<div class="setrow"><div class="lbl"><b>المستخدم الحالي</b><span>'+esc(CUR?(CUR.name||CUR.username)+' — '+roleName(effRoleId()):'مفيش حساب')+'</span></div>'+
-    (can('users.manage')?'<button class="btn sm" data-act="users-open">المستخدمين</button>':'')+'</div>';
-  if(ownersCount()===0)h+='<div class="setrow"><div class="lbl"><b>ترقية لحساب مالك</b><span>مفيش حساب مالك على الجهاز ده — تقدر تحوّل حسابك لمالك</span></div>'+
-    '<button class="btn sm" data-act="self-owner">ترقية</button></div>';
-  if(can('settings.view'))h+='<div class="setrow"><div class="lbl"><b>سجل التدقيق</b><span>مين عدّل إيه وإمتى</span></div>'+
-    '<button class="btn sm ghost" data-act="audit-open">اعرض</button></div>';
-  if(can('settings.edit'))h+='<div class="setrow"><div class="lbl"><b>الفروع</b><span>'+esc(curBranch()?('بتشوف '+branchName(curBranch())):((DB.branches||[]).length?('كل الفروع · '+DB.branches.length+' فرع'):'فرع واحد'))+'</span></div>'+
-    '<button class="btn sm ghost" data-act="go-branches">إدارة</button></div>';
-  if(can('stock.view'))h+='<div class="setrow"><div class="lbl"><b>المخزون</b><span>'+esc(stockLine())+'</span></div>'+
-    '<button class="btn sm ghost" data-act="go-stock">فتح</button></div>';
-  if(can('money.view'))h+='<div class="setrow"><div class="lbl"><b>شركات التأمين</b><span>'+esc(insLine())+'</span></div>'+
-    '<button class="btn sm ghost" data-act="go-insurers">فتح</button></div>';
-  if(can('patients.edit'))h+='<div class="setrow"><div class="lbl"><b>ترحيل مرضى من Excel</b><span>ارفع ملف أسماء وتليفونات مرة واحدة</span></div>'+
-    '<button class="btn sm ghost" data-act="go-import">ابدأ</button></div>';
-  if(can('catalog.edit'))h+='<div class="setrow"><div class="lbl"><b>كتالوج الخدمات والأسعار</b><span>'+((ensureCatalog().length)+' خدمة · كشف '+mny(catPrice('new'))+' · إعادة '+mny(catPrice('follow')))+'</span></div>'+
-    '<button class="btn sm ghost" data-act="go-catalog">إدارة</button></div>';
-  h+='<div class="setrow"><div class="lbl"><b>شاشات التعريف</b><span>شوف شرح البرنامج من الأول</span></div>'+'<button class="btn sm ghost" data-onb="replay">اعرض</button></div>';
-  if(can('settings.edit'))h+='<div class="setrow"><div class="lbl"><b>الألوان</b><span>'+themeName(DB.settings.theme)+'</span></div>'+
-    '<button class="btn sm ghost" data-act="theme-pick">اختار</button></div>';
-  h+='<div class="setrow"><div class="lbl"><b>كلمة السر</b><span>'+esc(CUR?('الحساب: '+CUR.username):'مفيش حساب')+'</span></div>'+
-    '<button class="btn sm ghost" data-act="pw-change">تغيير</button></div>';
-  if(can('license.view'))h+='<div class="setrow"><div class="lbl"><b>الترخيص</b><span>'+esc(licStateText())+'</span></div>'+
-    '<button class="btn sm ghost" data-act="lic-open">تفاصيل</button></div>';
-  if(can('license.view'))h+='<div class="setrow"><div class="lbl"><b>أسعار الإضافات</b><span>'+esc(planLine())+'</span></div>'+
-    (can('license.edit')?'<button class="btn sm ghost" data-act="plan-open">تعديل</button>':'')+'</div>';
-  h+='<div class="setrow"><div class="lbl"><b>التخصص</b><span>'+esc(curSpec().name)+' — '+esc(curSpec().hint||'')+'</span></div>'+
-    (can('settings.edit')?'<button class="btn sm ghost" data-act="spec-pick">تغيير</button>':'')+'</div>';
-  h+='<div class="setrow"><div class="lbl"><b>مدة الإعادة</b><span>'+esc(String(DB.settings.followDays||14))+' يوم من آخر زيارة</span></div>'+
-    (can('catalog.edit')?'<button class="btn sm ghost" data-act="price-edit">تعديل</button>':'')+'</div>';
-  h+='<div class="setrow"><div class="lbl"><b>المزامنة</b><span>'+esc(syncLine())+'</span></div>'+
-    '<button class="btn sm ghost" data-act="sync-open">إدارة</button></div>';
-  h+='<div class="setrow"><div class="lbl"><b>شارك البرنامج</b><span>ابعت اللينك لدكتور صاحبك</span></div>'+
-    '<button class="btn sm ghost" data-act="share-app">مشاركة</button></div>';
-  h+='<div class="setrow"><div class="lbl"><b>خروج</b><span>يقفل البرنامج ويرجّع شاشة الباسورد</span></div>'+
-    '<button class="btn sm ghost" data-act="logout">خروج</button></div>';
-  if(can('backup'))h+='<div class="setrow"><div class="lbl"><b>نسخة احتياطية</b><span>نزّل كل البيانات في ملف</span></div>'+
-    '<button class="btn sm" data-act="backup">تنزيل</button></div>';
-  if(can('restore'))h+='<div class="setrow"><div class="lbl"><b>استرجاع نسخة</b><span>من ملف اتحفظ قبل كده</span></div>'+
-    '<button class="btn sm ghost" data-act="restore">اختيار ملف</button></div>';
-  h+='<div class="setrow"><div class="lbl"><b>طباعة روشتة</b><span>آخر زيارة للمريض</span></div>'+
-    '<button class="btn sm ghost" data-act="go-patients">المرضى</button></div>';
+
+  h+='<div class="setgroup"><h3>الحساب</h3>';
+  h+=row({icon:I.user,title:'المستخدم الحالي',sub:(CUR?(CUR.name||CUR.username)+' — '+roleName(effRoleId()):'مفيش حساب'),act:can('users.manage')?'users-open':''});
+  if(ownersCount()===0)h+=row({icon:I.shield,title:'ترقية لحساب مالك',sub:'مفيش حساب مالك على الجهاز ده',act:'self-owner'});
+  h+=row({icon:I.key,title:'كلمة السر',sub:(CUR?('الحساب: '+CUR.username):'مفيش حساب'),act:'pw-change'});
+  h+=row({icon:I.out,title:'خروج',sub:'يقفل البرنامج ويرجّع شاشة الباسورد',act:'logout',danger:true});
   h+='</div>';
-  h+='<p class="small muted" style="text-align:center;margin-top:18px">عيادتي<br>البيانات محفوظة على الجهاز ده بس</p>';
+
+  h+='<div class="setgroup"><h3>العيادة</h3>';
+  h+=row({icon:I.tag,title:'التخصص',sub:curSpec().name+' — '+(curSpec().hint||''),act:can('settings.edit')?'spec-pick':''});
+  if(can('settings.edit'))h+=row({icon:I.branch,title:'الفروع',sub:(curBranch()?('بتشوف '+branchName(curBranch())):((DB.branches||[]).length?('كل الفروع · '+DB.branches.length+' فرع'):'فرع واحد')),act:'go-branches'});
+  if(can('catalog.edit'))h+=row({icon:I.file,title:'كتالوج الخدمات والأسعار',sub:(ensureCatalog().length+' خدمة · كشف '+mny(catPrice('new'))+' · إعادة '+mny(catPrice('follow'))),act:'go-catalog'});
+  if(can('settings.edit'))h+=row({icon:I.brush,title:'الألوان',sub:themeName(DB.settings.theme),act:'theme-pick'});
+  h+=row({icon:I.card,title:'مدة الإعادة',sub:String(DB.settings.followDays||14)+' يوم من آخر زيارة',act:can('catalog.edit')?'price-edit':''});
+  h+='</div>';
+
+  h+='<div class="setgroup"><h3>البيانات</h3>';
+  if(can('patients.edit'))h+=row({icon:I.up,title:'ترحيل مرضى من Excel',sub:'ارفع ملف أسماء وتليفونات مرة واحدة',act:'go-import'});
+  if(can('stock.view'))h+=row({icon:I.box,title:'المخزون',sub:stockLine(),act:'go-stock'});
+  if(can('money.view'))h+=row({icon:I.shield,title:'شركات التأمين',sub:insLine(),act:'go-insurers'});
+  if(can('backup'))h+=row({icon:I.down,title:'نسخة احتياطية',sub:'نزّل كل البيانات في ملف',act:'backup'});
+  if(can('restore'))h+=row({icon:I.up,title:'استرجاع نسخة',sub:'من ملف اتحفظ قبل كده',act:'restore'});
+  h+=row({icon:I.cloud,title:'المزامنة',sub:syncLine(),act:'sync-open'});
+  if(can('settings.view'))h+=row({icon:I.file,title:'سجل التدقيق',sub:'مين عدّل إيه وإمتى',act:'audit-open'});
+  h+='</div>';
+
+  h+='<div class="setgroup"><h3>الترخيص والمساعدة</h3>';
+  if(can('license.view'))h+=row({icon:I.key,title:'الترخيص',sub:licStateText(),act:'lic-open'});
+  if(can('license.view'))h+=row({icon:I.tag,title:'أسعار الإضافات',sub:planLine(),act:can('license.edit')?'plan-open':''});
+  h+=row({icon:I.star,title:'شاشات التعريف',sub:'شوف شرح البرنامج من الأول',onclick:'document.querySelector("[data-onb=replay]").click()'});
+  h+=row({icon:I.share,title:'شارك البرنامج',sub:'ابعت اللينك لدكتور صاحبك',act:'share-app'});
+  h+='</div>';
+
+  h+='<p class="small muted" style="text-align:center;margin-top:16px">عيادتي<br>البيانات محفوظة على الجهاز ده</p>';
   h+='<p class="verline">الإصدار '+APP_VER+'</p>';
   if(localStorage.getItem('eyada.snaptrim')==='1')h+='<p class="verline" style="color:var(--warn)">النسخ التلقائية بقت 3 بس بسبب المساحة</p>';
   return h;
@@ -2047,7 +2114,7 @@ function rxHtml(v){
   var p=ptById(v.patient_id)||{name:'مريض'},s=DB.settings;
   var h='<div class="rxdoc">';
   h+='<div class="rxmain">';
-  h+='<div class="hd">'+(s.logo?'<img class="rxlogo" src="'+esc(s.logo)+'" alt="">':'')+
+  h+='<div class="hd">'+(s.logo?'<img class="rxlogo" src="'+esc(s.logo)+'" alt="">':'<img class="mark" src="assets/app-mark.jpg" alt="">')+
      '<div class="hdtext"><h3>'+esc(s.clinic||'عيادتي')+'</h3><p>'+esc([s.doctor,s.phone].filter(Boolean).join(' · ')||'روشتة طبية')+'</p>'+
      (s.addr?'<p class="addr">'+esc(s.addr)+'</p>':'')+'</div></div>';
   h+='<div class="pinfo"><span>المريض: <b>'+esc(p.name)+'</b></span>'+
@@ -3209,7 +3276,7 @@ function checkPw(pw){
   return checkUserPw(u,pw);
 }
 
-var APP_VER='3.0.0';
+var APP_VER='3.0.1';
 var SUPPORT_PHONE='';   /* ← رقم صاحب البرنامج للدعم، لو فاضي بيظهر نص بس */
 var FIX={act:null,file:null,when:null};
 
