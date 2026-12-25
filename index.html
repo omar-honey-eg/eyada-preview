@@ -678,7 +678,13 @@ footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px)}
 .rxrow .mn span{display:block;font-size:12px;color:var(--ink-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rxrow .dt2{flex:0 0 auto;font-size:11.5px;color:var(--ink-400);font-weight:700}
 .rxrow .ops{display:flex;gap:6px;padding:0 11px 11px;flex-wrap:wrap}
-.rxrow .ops .btn{flex:1;min-width:0;font-size:12px;padding:8px 6px}
+.rxrow .ops .btn{flex:1 1 40%;min-width:0;font-size:12px;padding:8px 6px}
+.rxrow .edtag{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--brand-700);background:var(--brand-50);border:1px solid var(--brand-100);border-radius:6px;padding:1px 6px;margin-inline-start:6px;vertical-align:middle}
+.editbar{display:flex;gap:11px;align-items:flex-start;margin:12px 0 2px;padding:12px 13px;border-radius:var(--r-md);background:var(--brand-50);border:1px solid var(--brand-100)}
+.editbar .ic3{flex:0 0 34px;height:34px;border-radius:11px;background:#fff;color:var(--brand-600);display:grid;place-items:center}
+.editbar .ic3 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.editbar .tx3 b{display:block;font-size:13.5px;color:var(--brand-700)}
+.editbar .tx3 span{display:block;font-size:12px;color:var(--ink-600);margin-top:2px;line-height:1.5}
 .visitops{display:flex;gap:6px;margin:-4px 0 10px}
 .visitops .btn{flex:1;font-size:12px;padding:8px 6px}
 
@@ -1564,6 +1570,13 @@ var DRUGS=('بنادول|بنادول اكسترا|أوجمنتين 1 جم|أو�
 function go(route,opt){ST.route=route;ST.dir=(opt&&opt.dir)?opt.dir:'fwd';if(opt&&opt.pt!==undefined)ST.pt=opt.pt;if(opt&&opt.draft!==undefined)ST.draft=opt.draft;if(opt&&opt.date)ST.date=opt.date;render();window.scrollTo(0,0);}
 function render(){
   applyTheme();
+  /* احتفظ باللي الدكتور كتبه قبل أي إعادة رسم (إضافة/مسح دوا، تغيير نوع...) */
+  if(ST.route==='rx'&&ST.draft){
+    var _c=document.getElementById('rxComplaint'),_x=document.getElementById('rxDx'),_n=document.getElementById('rxNotes');
+    if(_c)ST.draft.complaint=_c.value;
+    if(_x)ST.draft.dx=_x.value;
+    if(_n)ST.draft.notes=_n.value;
+  }
   sessionCheck();
   ensureData();
   var v=document.getElementById('view'),h='';
@@ -1761,6 +1774,7 @@ function viewPatient(){
         '</button>';
       if((v.rx||[]).length){
         h+='<div class="visitops">'+
+          (can('rx.edit')?'<button class="btn ghost" data-act="rx-edit" data-id="'+v.id+'">تعديل</button>':'')+
           '<button class="btn ghost" data-act="rx-reprint" data-id="'+v.id+'">إعادة طباعة</button>'+
           (can('rx.edit')?'<button class="btn ghost" data-act="rx-clone" data-id="'+v.id+'">زيارة جديدة</button>':'')+
           '</div>';
@@ -1776,7 +1790,12 @@ function viewRx(){
   var d=ST.draft;
   if(!d)return '<div class="empty"><h3>مفيش روشتة مفتوحة</h3></div>';
   var p=ptById(d.patient_id);
-  var h='<div class="card" style="margin-top:12px"><div class="row"><b style="font-size:15.5px">'+esc(p?p.name:'مريض')+'</b>'+
+  var h='';
+  if(d.editing){
+    h+='<div class="editbar"><span class="ic3"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span>'+
+      '<div class="tx3"><b>بتعدّل روشتة محفوظة</b><span>'+esc(fmtDate(d.editDate))+' · الأصل بيتحفظ ويفضل متاح في النسخة السابقة</span></div></div>';
+  }
+  h+='<div class="card" style="margin-top:12px"><div class="row"><b style="font-size:15.5px">'+esc(p?p.name:'مريض')+'</b>'+
     '<span class="spacer"></span><span class="small muted">'+fmtDate(d.date)+' '+esc(fmtTime(d.time))+'</span></div>'+
     '<div class="small muted" style="margin-top:2px">'+esc([p&&p.phone,p&&p.age?'سن '+p.age:''].filter(Boolean).join(' · '))+'</div></div>';
   var tType=d.vtype||'new',tFee=(d.fee!=null?+d.fee:feeForType(tType));
@@ -1819,7 +1838,7 @@ function viewRx(){
   h+=ddiPanelHtml((d.rx||[]).map(function(r){return r.name;}),!!(p&&pregActive(p)));
   h+='<label class="f">ملاحظات الزيارة</label><textarea class="field" id="rxNotes" placeholder="أي حاجة تحب تفتكرها بعدين">'+esc(d.notes||'')+'</textarea>';
   h+='<div class="acts no-print"><button class="btn ghost" data-act="rx-cancel">إلغاء</button>'+
-    '<button class="btn primary" data-act="rx-save">حفظ الزيارة</button></div>';
+    '<button class="btn primary" data-act="rx-save">'+(d.editing?'حفظ التعديل':'حفظ الزيارة')+'</button></div>';
   return h;
 }
 
@@ -1839,16 +1858,18 @@ function rxRowHtml(v){
   var p=ptById(v.patient_id)||{name:'مريض'};
   var n=(v.rx||[]).length;
   var sub=[v.dx||v.complaint||'بدون تشخيص',n?(n+' دوا'):'بدون أدوية'].join(' · ');
+  var rev=(v.revs||[]).length;
   return '<div class="rxrow">'+
-    '<button class="top" data-act="visit-open" data-id="'+v.id+'">'+
+    '<button class="top" data-act="'+(can('rx.edit')?'rx-edit':'visit-open')+'" data-id="'+v.id+'">'+
       '<span class="av">'+esc(String(p.name||'؟').trim().charAt(0))+'</span>'+
-      '<span class="mn"><b>'+esc(p.name||'مريض')+'</b><span>'+esc(sub)+'</span></span>'+
+      '<span class="mn"><b>'+esc(p.name||'مريض')+(v.edited?'<i class="edtag">معدّلة</i>':'')+'</b><span>'+esc(sub)+'</span></span>'+
       '<span class="dt2">'+esc(fmtDate(v.date))+'</span>'+
     '</button>'+
     '<div class="ops">'+
-      (can('rx.edit')?'<button class="btn ghost" data-act="rx-reprint" data-id="'+v.id+'">إعادة طباعة</button>':'')+
+      (can('rx.edit')?'<button class="btn ghost" data-act="rx-edit" data-id="'+v.id+'">تعديل</button>':'')+
+      '<button class="btn ghost" data-act="rx-reprint" data-id="'+v.id+'">إعادة طباعة</button>'+
+      (rev?'<button class="btn ghost" data-act="rx-rev-open" data-id="'+v.id+'">النسخة السابقة ('+rev+')</button>':'')+
       (can('rx.edit')?'<button class="btn ghost" data-act="rx-clone" data-id="'+v.id+'">زيارة جديدة</button>':'')+
-      '<button class="btn ghost" data-act="pt-open" data-id="'+esc(v.patient_id)+'">الملف</button>'+
     '</div></div>';
 }
 function rxListBody(){
@@ -2145,6 +2166,25 @@ function rxNew(pid,apptId){
   else ST.draft.vit={};
   closeSheet();go('rx',{draft:ST.draft});
 }
+function rxEdit(id){
+  if(!can('rx.edit'))return deny();
+  var v=visitById(id);if(!v)return;
+  var p=ptById(v.patient_id);if(!p){toast('المريض مش موجود');return;}
+  closeSheet();
+  var _t=visitTypeFor(p.id,v.date);
+  ST.draft={patient_id:v.patient_id,date:v.date,time:v.time||'',
+    complaint:v.complaint||'',dx:v.dx||'',notes:v.notes||'',
+    rx:(v.rx||[]).map(function(r){return {name:r.name,dose:r.dose||'',dur:r.dur||'',note:r.note||''};}),
+    appt_id:v.appt_id||'',vtype:v.vtype||_t.type,fee:(v.fee!=null?+v.fee:_t.fee),
+    lastVisit:v.lastVisit||null,gap:v.gap,typeChanged:!!v.typeChanged,
+    services:(v.services||[]).map(function(x){return {svc:x.svc||'',name:x.name,price:+x.price||0};}),
+    doctor_id:v.doctor_id||defaultDoctorId(),branch_id:v.branch_id||curBranch(),
+    preg:!!v.preg,gaDays:v.gaDays,
+    vit:v.vit?{temp:v.vit.temp||'',weight:v.vit.weight||'',bp:v.vit.bp||'',pulse:v.vit.pulse||''}:{},
+    editing:v.id,editDate:v.date,revCount:(v.revs||[]).length};
+  if(v.ob)ST.draft.ob=v.ob;
+  go('rx',{draft:ST.draft});
+}
 function rxAddSheet(pre){
   var name=pre||((document.getElementById('rxName')||{}).value||'').trim();
   var body='<label class="f">اسم الدوا</label><input class="field" id="rxAddName" value="'+esc(name)+'" placeholder="اسم الدوا" autocomplete="off">'+
@@ -2186,6 +2226,28 @@ function saveRx(){
   if(c)d.complaint=c.value.trim();if(n)d.notes=n.value.trim();if(x)d.dx=x.value.trim();
   if(!d.rx.length&&!d.complaint&&!d.dx){toast('اكتب شكوى أو تشخيص أو ضيف دوا الأول');return;}
   var _vt=readVitals(),_sf=readSpecFields();
+  if(d.editing){
+    var v0=visitById(d.editing);
+    if(!v0){toast('الروشتة اللي بتعدّلها مش موجودة');return;}
+    v0.revs=(v0.revs||[]).concat([{at:Date.now(),by:(CUR&&CUR.name)||'',
+      complaint:v0.complaint||'',dx:v0.dx||'',notes:v0.notes||'',
+      rx:(v0.rx||[]).map(function(r){return {name:r.name,dose:r.dose||'',dur:r.dur||'',note:r.note||''};}),
+      vit:v0.vit?{temp:v0.vit.temp||'',weight:v0.vit.weight||'',bp:v0.vit.bp||'',pulse:v0.vit.pulse||''}:null}]);
+    if(v0.revs.length>20)v0.revs=v0.revs.slice(-20);
+    v0.complaint=d.complaint;v0.dx=d.dx||'';v0.notes=d.notes;
+    v0.rx=d.rx.slice();
+    v0.vit=_vt;
+    if(d.services&&d.services.length)v0.services=d.services.map(function(x){return {svc:x.svc||'',name:x.name,price:+x.price||0};});
+    if(v0.vtype!==(d.vtype||v0.vtype)||d.typeChanged)v0.typeChanged=true;
+    v0.vtype=d.vtype||v0.vtype;if(d.fee!=null)v0.fee=+d.fee;
+    v0.edited=Date.now();v0.edited_by=(CUR&&CUR.name)||'';
+    audit('edit','visit',v0.id,'تعديل روشتة '+(ptById(v0.patient_id)||{}).name+' — نسخة محفوظة');
+    save();
+    ST.draft=null;ST.pt=v0.patient_id;
+    ST.route='rxlist';render();
+    toast('الروشتة اتعدلت — الأصل محفوظ في «النسخة السابقة»');
+    return;
+  }
   var v={id:uid('v'),patient_id:d.patient_id,date:d.date,time:d.time,complaint:d.complaint,dx:(d.dx||''),notes:d.notes,rx:d.rx.slice(),created:Date.now(),
     vit:_vt,ob:(function(){for(var k in _sf){if(_sf[k])return _sf;}return null;}())?_sf:null,preg:!!d.preg,
     vtype:d.vtype||'new',fee:(d.fee!=null?+d.fee:feeForType(d.vtype||'new')),
@@ -3025,9 +3087,23 @@ document.addEventListener('click',function(e){
   if(act==='ob-test'){obToggleTest(id,v);return;}
   if(act==='ga-open'){gaSheet(id);return;}
   if(act==='ga-apply'){gaApply(id,v);return;}
-  if(act==='rx-cancel'){if(!confirm('تطلع من غير ما تحفظ الروشتة؟'))return;ST.draft=null;go('patient',{pt:ST.pt});return;}
+  if(act==='rx-cancel'){
+    var _ed=ST.draft&&ST.draft.editing;
+    if(!confirm(_ed?'تطلع من غير ما تحفظ التعديل؟ الأصل زي ما هو.':'تطلع من غير ما تحفظ الروشتة؟'))return;
+    ST.draft=null;
+    if(_ed){go('rxlist');return;}
+    go('patient',{pt:ST.pt});return;
+  }
   if(act==='visit-open'){var vv=visitById(id);if(vv)rxDoc(vv);return;}
   if(act==='go-rxlist'){closeSheet();ST.rxq='';go('rxlist');return;}
+  if(act==='rx-edit'){rxEdit(id);return;}
+  if(act==='rx-rev-open'){
+    var _v6=visitById(id);if(!_v6||!(_v6.revs||[]).length)return;
+    var _r6=_v6.revs[_v6.revs.length-1];
+    rxDoc({id:'rev-'+_v6.id,patient_id:_v6.patient_id,date:_v6.date,time:_v6.time,
+      complaint:_r6.complaint,dx:_r6.dx,notes:_r6.notes,rx:_r6.rx,vit:_r6.vit,preg:_v6.preg});
+    return;
+  }
   if(act==='rx-reprint'){
     var _v4=visitById(id);if(!_v4)return;
     rxDoc(_v4);
@@ -3392,7 +3468,7 @@ function checkPw(pw){
   return checkUserPw(u,pw);
 }
 
-var APP_VER='3.0.7';
+var APP_VER='3.0.8';
 var SUPPORT_PHONE='';   /* ← رقم صاحب البرنامج للدعم، لو فاضي بيظهر نص بس */
 var FIX={act:null,file:null,when:null};
 
