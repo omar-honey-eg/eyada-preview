@@ -706,6 +706,7 @@ var KEY='eyada.db.v1';
 var DB={v:1,patients:[],appts:[],visits:[],settings:{}};
 var DEF={clinic:'عيادتي',doctor:'',phone:'',role:'doctor',theme:'dark',feeNew:100,feeFollow:50,followDays:14,services:[],priceBase:199,priceExtraDoctor:0,priceExtraBranch:0};
 var ST={route:'home',date:'',q:'',pt:null,draft:null,appt:null};
+
 /* ============================================================
    التخصصات + عمر الجنين + تحاليل الحمل + تداخل الأدوية
    ------------------------------------------------------------
@@ -1604,14 +1605,14 @@ function viewHome(){
   if(can('patients.view'))h+='<button class="bigbtn" data-act="go-patients"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg></span><span class="txt"><b>المرضى</b><span>ملفات وتاريخ زيارات</span></span></button>';
   if(can('appts.view'))h+='<button class="bigbtn" data-act="go-appts"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><span class="txt"><b>المواعيد</b><span>يوم بيوم</span></span></button>';
   h+='</div>';
-  var _imgs={obgyn:'card-obgyn.jpg',dental:'card-dental.jpg',gen:'card-internal.jpg',peds:'card-peds.jpg'};
+  var _imgs={obgyn:'card-obgyn',dental:'card-dental',gen:'card-internal',peds:'card-peds'};
   if(specList().length>1){
     h+='<h2 class="sec">التخصص<span class="ln"></span>'+(can('settings.edit')?'<button data-act="spec-pick">تغيير</button>':'')+'</h2>';
     h+='<div class="specgrid">';
     specList().forEach(function(sp){
       var img=_imgs[sp.id]||'card-internal.jpg';
       h+='<button class="speccard'+(sp.id===curSpecId()?' on':'')+'" data-act="spec-set" data-id="'+esc(sp.id)+'">'+
-         '<img src="assets/'+esc(img)+'" alt="" loading="lazy">'+
+         '<img src="assets/'+esc(img)+'.jpg" alt="" loading="lazy">'+
          '<span class="cap"><b>'+esc(sp.name)+'</b><span>'+esc(sp.hint||'')+'</span></span></button>';
     });
     h+='</div>';
@@ -3276,7 +3277,7 @@ function checkPw(pw){
   return checkUserPw(u,pw);
 }
 
-var APP_VER='3.0.1';
+var APP_VER='3.0.2';
 var SUPPORT_PHONE='';   /* ← رقم صاحب البرنامج للدعم، لو فاضي بيظهر نص بس */
 var FIX={act:null,file:null,when:null};
 
