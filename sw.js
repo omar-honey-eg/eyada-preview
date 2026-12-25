@@ -56,3 +56,4 @@ self.addEventListener('fetch',function(e){
     })
   );
 });
+/* ملاحظة: VERSION لازم يساوي APP_VER في index.html في كل إصدار — تحقق منه بسكربت قبل أي رفع */
