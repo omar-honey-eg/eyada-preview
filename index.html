@@ -661,9 +661,11 @@ footer.legal-links{margin-top:auto;padding-bottom:calc(var(--navh) + 70px)}
 .rxside .v:last-child{border:0}
 .rxside h4.lh{margin:8px 0 4px;padding-top:6px;border-top:1px dashed var(--line)}
 .rxside .lab{font-size:11px;line-height:1.45;padding:2px 0 2px 9px;position:relative;text-align:left}
+.rxside .labs .lab{white-space:nowrap;overflow:visible}
+.rxside .labs.many .lab{font-size:9px;line-height:1.3;padding-left:8px}
 .rxside .lab:before{content:'•';position:absolute;left:0;top:2px;opacity:.75}
 .labchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-@media print{.rxdoc{grid-template-columns:1fr 34mm;gap:6mm}.rxside{border:1px solid #000;border-radius:6px;padding:6px}}
+@media print{.rxdoc{grid-template-columns:1fr 38mm;gap:6mm}.rxside{border:1px solid #000;border-radius:6px;padding:6px}}
 /* ============ خلفية الروشتة (watermark) ============ */
 .rxmain{position:relative}
 .rxdoc .rxmain>.rxwm{position:absolute;left:2%;right:2%;top:20%;bottom:17%;display:grid;place-items:center;
@@ -1549,19 +1551,19 @@ function vitalsText(v){
 var LAB_EN=[
   [/\bTSH\b|غدة\s*درقي|thyroid/i,'TSH'],
   [/\bCBC\b|صورة\s*دم|دم\s*كاملة|complete blood/i,'CBC'],
-  [/سكر\s*صائم|fasting\s*glucose|\bFBG\b/i,'Fasting glucose'],
+  [/سكر\s*صائم|fasting|\bFBG\b/i,'Fasting glucose'],
   [/تراكمي|\bHbA1c\b|A1c/i,'HbA1c'],
-  [/وظائف\s*كل|كلى|kidney|renal/i,'Kidney function'],
-  [/وظائف\s*كبد|كبد|liver/i,'Liver function'],
+  [/وظائف\s*كل|كلى|kidney|renal|\bKFT\b/i,'KFT'],
+  [/وظائف\s*كبد|كبد|liver|\bLFT\b/i,'LFT'],
   [/فصيلة\s*دم|blood\s*group|\bABO\b/i,'Blood group'],
-  [/مزرعة\s*بول|urine\s*culture/i,'Urine culture'],
+  [/مزرعة\s*بول|urine\s*c[su]|culture/i,'Urine C/S'],
   [/تحليل\s*بول|بول|urine\s*analysis|urinalysis/i,'Urine analysis'],
   [/فيتامين\s*د|vitamin\s*d/i,'Vitamin D'],
-  [/حديد|ferritin|iron/i,'Iron & Ferritin'],
+  [/حديد|ferritin|iron/i,'Iron/Ferritin'],
   [/\bCRP\b/i,'CRP'],
   [/دهون|lipid|cholesterol/i,'Lipid profile'],
-  [/سونار|ultrasound|\bUS\b/i,'Obstetric ultrasound'],
-  [/أشعة\s*صدر|صدر|chest\s*x/i,'Chest X-ray']
+  [/سونار|ultrasound|\bUS\b|obstetric/i,'OB ultrasound'],
+  [/أشعة\s*صدر|صدر|chest|\bCXR\b/i,'CXR']
 ];
 function labEnglish(name){
   var n=String(name||'');
@@ -1575,11 +1577,11 @@ function vitalsSideHtml(v){
   if(x.bp)rows+='<div class="v"><span>BP</span><b dir="ltr">'+esc(x.bp)+'</b></div>';
   if(x.pulse)rows+='<div class="v"><span>Pulse</span><b dir="ltr">'+esc(x.pulse)+'</b></div>';
   var labs=(v&&v.labs?v.labs:[]).map(function(l){return (l&&l.name)||String(l||'');}).filter(Boolean);
-  var labHtml=labs.length?'<h4 class="lh">Investigations</h4>'+labs.map(function(n){
+  var labHtml=labs.length?'<h4 class="lh">Investigations</h4><div class="labs'+(labs.length>8?' many':'')+'">'+labs.map(function(n){
     var en=labEnglish(n);
     if(!en||en===n)return '<div class="lab">'+esc(n)+'</div>';
     return '<div class="lab"><span class="s-only">'+esc(n)+'</span><span class="p-only">'+esc(en)+'</span></div>';
-  }).join(''):'';
+  }).join('')+'</div>':'';
   if(!rows&&!labHtml)return '';
   return '<div class="rxside">'+(rows?'<h4>Vitals</h4>'+rows:'')+labHtml+'</div>';
 }
@@ -3397,6 +3399,7 @@ document.addEventListener('click',function(e){
   if(act==='logout'){logout();return;}
   if(act==='lic-open'){closeSheet();licSheet();return;}
   if(act==='lic-apply'){licApplyKey();return;}
+  if(act==='lic-owner'){licOwnerPrompt();return;}
   if(act==='lic-copy'){licCopy();return;}
   if(act==='sync-open'){syncSheet();return;}
   if(act==='sync-in'){var A1=syncApi();if(A1)A1.signIn();return;}
@@ -4496,7 +4499,15 @@ document.addEventListener('submit',function(e){
 /* ============ الترخيص والاشتراك ============ */
 var LIC_KEY='eyada.lic.v1',LIC=null,LICST=null;
 var RENEW_NOTE='كلم صاحب البرنامج';   /* ← النص الثابت اللي يتغيّر من هنا */
-var GRACE_DAYS=7,TRIAL_DAYS=14;
+var GRACE_DAYS=7,TRIAL_DAYS=60;
+var OWNER_SHA='081b53c76e69c405b998ca38ae50bca8ba13cb4b52c73c3c0c3ba01f237bf301';
+function sha256Hex(t){
+  var sub=window.crypto&&crypto.subtle;
+  if(!sub)return Promise.resolve('');
+  return sub.digest('SHA-256',new TextEncoder().encode(String(t))).then(function(b){
+    var u=new Uint8Array(b),s='';for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;
+  }).catch(function(){return '';});
+}
 var PUB_JWK={"kty":"EC","x":"SunCQiqJ9GVpihcR3aIp9xB2v0l89wIBzSqZkLoByKA","y":"7wpd_zDlqF9ugoWKhxvd-sr9QLTUfJrwWblwYsN0fww","crv":"P-256"};
 
 function licLoad(){
@@ -4533,7 +4544,8 @@ function verifyKey(key){
   if(!(window.crypto&&crypto.subtle&&crypto.subtle.verify))return Promise.resolve(null);
   var payload=null,sig;
   try{payload=JSON.parse(new TextDecoder().decode(_unb64u(parts[1])));sig=_unb64u(parts[2]);}catch(e){return Promise.resolve(null);}
-  if(!payload||!payload.e)return Promise.resolve(null);
+  if(!payload)return Promise.resolve(null);
+  if(!payload.e&&!(payload.o===1||payload.o===true))return Promise.resolve(null);
   var data=new TextEncoder().encode(parts[1]);
   return crypto.subtle.importKey('jwk',PUB_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
     .then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,data);})
@@ -4541,6 +4553,10 @@ function verifyKey(key){
     .catch(function(){return null;});
 }
 function licCalc(){
+  if(LIC&&(LIC.owner||LIC.ownerKey)){
+    LIC.rollback=false;
+    return {mode:'active',left:0,exp:null,owner:true,rollback:false};
+  }
   var today=new Date();today.setHours(0,0,0,0);
   var maxD=d2(LIC.max||dayStr(today));
   var rollback=today.getTime()<maxD.getTime()-864e5;
@@ -4565,6 +4581,7 @@ function licApply(){
   document.body.classList.toggle('readonly',LICST.mode==='expired');
   var bar=document.getElementById('licBar');
   var main=document.querySelector('main');
+  if(LICST&&LICST.owner){if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);return;}
   var show=(LICST.mode==='grace')||(LICST.mode==='expired')||(LICST.mode==='trial'&&LICST.left<=3);
   if(!show){if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);return;}
   if(!bar){bar=document.createElement('div');bar.id='licBar';}
@@ -4579,9 +4596,12 @@ function licApply(){
 }
 function licInit(){
   licLoad();
+  if(LIC.owner){licApply();return;}
   verifyKey(LIC.key||'').then(function(p){
-    if(p){LIC.exp=p.e;LIC.clinic=p.n||'';licSave();}
-    else if(LIC.key){LIC.key='';LIC.exp='';licSave();}
+    if(p){LIC.exp=p.e||'';LIC.clinic=p.n||'';
+      if(p.o===1||p.o===true){LIC.owner=true;}else{delete LIC.owner;}
+      licSave();}
+    else if(LIC.key){LIC.key='';LIC.exp='';delete LIC.owner;licSave();}
     licApply();
   }).catch(function(){licApply();});
 }
@@ -4601,7 +4621,7 @@ function licSheet(){
     (st.rollback?'<div class="licrow"><b>ملاحظة</b><span>ساعة الجهاز رجعت لورا — العد ماشي على آخر تاريخ</span></div>':'')+
     '<label class="f">مفتاح الترخيص</label><input class="field" id="licKey" placeholder="EYD1.xxxx.yyyy" autocomplete="off">'+
     '<div class="lockerr" id="licErr"></div>'+
-    '<div class="acts"><button class="btn ghost" data-act="sheet-close">إغلاق</button><button class="btn primary" data-act="lic-apply">تفعيل</button></div>'+
+    '<div class="acts"><button class="btn ghost" data-act="sheet-close">إغلاق</button><button class="btn ghost" data-act="lic-owner">أنا المالك</button><button class="btn primary" data-act="lic-apply">تفعيل</button></div>'+
     '<p class="small muted" style="margin-top:10px;text-align:center">'+esc(RENEW_NOTE)+'</p>';
   openSheet('الترخيص',body);
 }
@@ -4611,10 +4631,39 @@ function licApplyKey(){
   var k=((el&&el.value)||'').trim();
   if(!k){if(e)e.textContent='الصق المفتاح الأول';return;}
   if(e)e.textContent='بيتأكد...';
-  verifyKey(k).then(function(p){
+  sha256Hex(k).then(function(h){
+    if(h&&h===OWNER_SHA){
+      LIC.key=k;LIC.owner=true;LIC.exp='';LIC.clinic='';licSave();
+      closeSheet();licApply();render();toast('اتفتح وضع المالك — مفيش أي قيود');
+      return 'owner';
+    }
+    return verifyKey(k).then(function(p){
     if(!p){if(e)e.textContent='المفتاح مش صحيح أو مش موقّع';return;}
-    LIC.key=k;LIC.exp=p.e;LIC.clinic=p.n||'';licSave();
+    LIC.key=k;LIC.exp=p.e||'';LIC.clinic=p.n||'';
+    if(p.o===1||p.o===true){LIC.owner=true;}else{delete LIC.owner;}
+    licSave();
     closeSheet();licApply();toast('الترخيص اتفعّل');
+    });
+  }).catch(function(){if(e)e.textContent='حصلت مشكلة، جرّب تاني';});
+}
+function licOwnerPrompt(){
+  if(!can('license.edit'))return deny();
+  openSheet('وضع المالك','<p class="small" style="line-height:1.9;margin:0 0 10px">ده كود صاحب البرنامج. بيتدخل مرة واحدة وبعدها مفيش أي قيد على الجهاز ده.</p>'+
+    '<label class="f">كود المالك</label><input class="field" id="ownKey" autocomplete="off" placeholder="الكود">'+
+    '<div class="lockerr" id="ownErr"></div>'+
+    '<div class="acts"><button class="btn ghost" data-act="sheet-close">إلغاء</button>'+
+    '<button class="btn primary" data-act="own-apply">تفعيل</button></div>');
+}
+function licOwnerApply(){
+  if(!can('license.edit'))return deny();
+  var el=document.getElementById('ownKey'),e=document.getElementById('ownErr');
+  var k=((el&&el.value)||'').trim();
+  if(!k){if(e)e.textContent='اكتب الكود';return;}
+  if(e)e.textContent='بيتأكد...';
+  sha256Hex(k).then(function(h){
+    if(!h||h!==OWNER_SHA){if(e)e.textContent='الكود مش صح';return;}
+    LIC.key=k;LIC.owner=true;LIC.exp='';LIC.clinic='';licSave();
+    closeSheet();licApply();render();toast('اتفتح وضع المالك — مفيش أي قيود');
   }).catch(function(){if(e)e.textContent='حصلت مشكلة، جرّب تاني';});
 }
 function licCopy(){
@@ -4630,6 +4679,7 @@ var RO_ACTS={};
 ('appt-new appt-new-for appt-edit appt-save appt-del appt-status pt-new pt-edit pt-save rx-new rx-save rx-add-do rx-add-open rx-del rx-chip rx-quick inv-new inv-edit inv-save inv-add inv-del inv-from-appt inv-from-visit ex-save exp-new set-save self-owner cat-save cat-del cat-toggle cat-new user-save user-toggle user-pw-save inv-cat-add inv-free item-save item-toggle mv-save sup-save ins-save ins-toggle inv-ins-paid plan-save br-save br-toggle call-next close-reopen close-save doc-save doc-toggle done-current dw-del dw-save fix-merge fix-undo imp-do imp-undo payout-save price-save restore snap-del theme-set spec-set ob-save ob-test ga-apply ob-del-add ob-del-rm ob-surg-add ob-surg-rm ob-comp hist-save dent-add dent-rm del-save pp-done logo-del').split(' ').forEach(function(k){RO_ACTS[k]=1;});
 function licStateText(){
   var st=LICST||licCalc();
+  if(st.owner)return 'مالك — مفيش قيود';
   if(st.mode==='active')return 'شغال لحد '+st.exp;
   if(st.mode==='grace')return 'سماح — باقي '+st.left+' يوم';
   if(st.mode==='trial')return 'تجربة — باقي '+st.left+' يوم';
