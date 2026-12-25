@@ -333,7 +333,7 @@ label.f:first-child{margin-top:2px}
 /* ============ ورقة الروشتة ============ */
 .rxdoc{background:var(--surface);border-radius:18px;padding:18px;box-shadow:var(--shadow-1)}
 .rxdoc .hd{text-align:center;border-bottom:2px solid var(--brand-500);padding-bottom:10px;margin-bottom:12px}
-.rxdoc .hd h3{margin:0;font-size:19px;font-weight:800;color:var(--brand-700)}
+.rxdoc .hd h3{margin:0;font-size:16.5px;line-height:1.35;font-weight:800;color:var(--brand-700)}
 .rxdoc .hd p{margin:3px 0 0;font-size:12px;color:var(--ink-500);font-weight:700}
 .rxdoc .pinfo{display:block;font-size:12.5px;font-weight:700;color:var(--ink-500);
   border-bottom:1px dashed var(--line);padding-bottom:9px;margin-bottom:11px}
@@ -593,8 +593,10 @@ button.setrow:hover{background:var(--surface-2)}
 .speccard .cap span{display:block;font-size:11.5px;color:var(--ink-500);margin-top:2px;line-height:1.4}
 .speccard.on{border-color:var(--brand-500);box-shadow:0 0 0 2px var(--brand-100)}
 .empty .pic{width:min(230px,68%);border-radius:var(--r-md);margin:0 auto 10px;display:block;opacity:.95}
-.rxdoc .hd .mark{width:52px;height:52px;border-radius:12px;object-fit:cover}
-@media print{.rxdoc .hd .mark{width:44px;height:44px}}
+.rxdoc .hd .mark{width:44px;height:44px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-600);border:1px solid var(--brand-100)}
+.rxdoc .hd .mark svg{width:25px;height:25px;stroke-width:2.6;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media print{.rxdoc .hd .mark{width:44px;height:44px;background:#fff!important;color:#000!important;border:1.5px solid #000!important}
+ .rxdoc .hd .mark svg{width:24px;height:24px}}
 
 /* الفوتر في آخر الصفحة + مساحة للشريط السفلي */
 main#view{min-height:calc(100dvh - var(--navh) - 196px);padding-bottom:calc(var(--navh) + 46px)}
@@ -2206,7 +2208,7 @@ function rxHtml(v){
   var p=ptById(v.patient_id)||{name:'مريض'},s=DB.settings;
   var h='<div class="rxdoc">';
   h+='<div class="rxmain">';
-  h+='<div class="hd">'+(s.logo?'<img class="rxlogo" src="'+esc(s.logo)+'" alt="">':'<img class="mark" src="'+EYADA_IMG['app-mark']+'" alt="">')+
+  h+='<div class="hd">'+(s.logo?'<img class="rxlogo" src="'+esc(s.logo)+'" alt="">':'<span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5v11M6.5 12h11"/></svg></span>')+
      '<div class="hdtext"><h3>'+esc(s.clinic||'عيادتي')+'</h3><p>'+esc([s.doctor,s.phone].filter(Boolean).join(' · ')||'روشتة طبية')+'</p>'+
      (s.addr?'<p class="addr">'+esc(s.addr)+'</p>':'')+'</div></div>';
   h+='<div class="pinfo"><span>المريض: <b>'+esc(p.name)+'</b></span>'+
@@ -3390,7 +3392,7 @@ function checkPw(pw){
   return checkUserPw(u,pw);
 }
 
-var APP_VER='3.0.6';
+var APP_VER='3.0.7';
 var SUPPORT_PHONE='';   /* ← رقم صاحب البرنامج للدعم، لو فاضي بيظهر نص بس */
 var FIX={act:null,file:null,when:null};
 
